@@ -1,9 +1,13 @@
 ---
 import { getCollection } from "astro:content";
+import { getImage } from "astro:assets";
+import path from "node:path";
 import BoardNav from "@components/resource/BoardNav.astro";
 import SiteAside from "@components/resource/SiteAside.astro";
 import ResourceLayout from "@layouts/ResourceLayout.astro";
 
+import { rootCoverModules } from "@/utils/search-cover";
+import { resolveCoverImage } from "@/utils/cover-image";
 import { toPublicPost } from "@/utils/public-post";
 import { buildFacetChips } from "@/utils/search-facets";
 
@@ -14,7 +18,46 @@ const POSTS_PER_PAGE = 10;
 // 正文（含下载地址、访问密码、提取码）不需要内联进页面 ——
 // 否则搜索页源码里会直接暴露这些敏感信息。
 // 注意：不能只解构掉 body 再 `...rest`，entry 上的 rendered.html 同样是完整正文。
-const posts = allPosts.map((post) => toPublicPost(post));
+const posts = await Promise.all(
+	allPosts.map(async (post) => ({
+		...toPublicPost(post),
+		coverUrl: await resolveCoverUrl(post),
+	})),
+);
+
+/**
+ * 把 frontmatter 里的 CMS 原图路径（如 images/yjd/3uiyj1.avif）解析成构建产物地址。
+ *
+ * 搜索结果是客户端渲染的，用不了 <Image> 组件；直接把原始路径塞给 <img> 会 404
+ * （内容图片都在 src/content/posts 下，构建后才变成 /_astro/xxx.avif），
+ * 而 404 在页面上表现为卡片永久转圈的加载占位。
+ * 这里在构建期解析一次，统一出 400px 宽的 avif（卡片显示约 200px，够 2x 屏）。
+ */
+async function resolveCoverUrl(post: (typeof allPosts)[number]): Promise<string> {
+	const raw = resolveCoverImage((post.data.image ?? "").trim(), post.id);
+	if (!raw) return "";
+	if (/^(https?:)?\/\//i.test(raw) || raw.startsWith("data:")) return raw;
+
+	const dir = path.posix.dirname(post.id.replace(/\\/g, "/"));
+	const candidates = [
+		`../content/posts/${dir === "." ? "" : `${dir}/`}${raw}`,
+		`../content/posts/${raw}`,
+	];
+
+	for (const key of candidates) {
+		const normalized = key.replace(/\/{2,}/g, "/");
+		const img = rootCoverModules[normalized];
+		if (!img) continue;
+		try {
+			const optimized = await getImage({ src: img, width: 400, format: "avif" });
+			return optimized.src;
+		} catch {
+			// 极端情况下不阻断构建，退回原图地址
+			return img.src;
+		}
+	}
+	return "";
+}
 
 // 快捷筛选标签：免费资源 / 加密资源 / 各网盘 / 有提取码，只保留真实有文章的那些
 const facetChips = buildFacetChips(posts.map((post) => post.facets));
@@ -198,13 +241,59 @@ const facetChips = buildFacetChips(posts.map((post) => post.facets));
             
             if (searchResults) {
                 searchResults.innerHTML = resultsHtml + paginationHtml;
+                settleCovers(searchResults);
             }
         }
+
+        /* ---------- 卡片封面：加载态收尾 ---------- */
+        const COVER_ERROR_SVG = '<svg class="w-8 h-8 text-gray-400 dark:text-gray-500" fill="currentColor" viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>';
+
+        function coverBox(img) {
+            return img.closest('a')?.querySelector('.image-loading') || null;
+        }
+
+        function coverLoaded(img) {
+            img.style.opacity = '1';
+            const box = coverBox(img);
+            if (box) box.style.display = 'none';
+        }
+
+        function coverFailed(img) {
+            img.style.display = 'none';
+            const box = coverBox(img);
+            if (box) box.innerHTML = COVER_ERROR_SVG;
+        }
+
+        /**
+         * 图片是 innerHTML 动态插入的：要么走事件委托，要么每次渲染后主动检查。
+         * 这里两样都做 —— 缓存命中的图不会再触发 load，只靠监听会一直转圈。
+         */
+        function settleCovers(root) {
+            if (!root) return;
+            root.querySelectorAll('img[data-cover]').forEach((img) => {
+                if (!img.complete) return;
+                if (img.naturalWidth > 0) coverLoaded(img);
+                else coverFailed(img);
+            });
+        }
+
+        document.addEventListener('load', (e) => {
+            const t = e.target;
+            if (t instanceof HTMLImageElement && t.hasAttribute('data-cover')) coverLoaded(t);
+        }, true);
+
+        document.addEventListener('error', (e) => {
+            const t = e.target;
+            if (t instanceof HTMLImageElement && t.hasAttribute('data-cover')) coverFailed(t);
+        }, true);
 
         // 渲染文章卡片
         function renderPostCard(post) {
             const postData = post.data || post;
-            const hasCover = postData.image && postData.image !== "";
+            // coverUrl 是构建期解析好的 /_astro/*.avif；原来的 image 是 CMS 原路径，直接给 <img> 会 404。
+            // 注意它挂在 post 顶层（toPublicPost 的 data 里没有），两处都要认。
+            const coverUrl = post.coverUrl || postData.coverUrl || '';
+            const hasCover = Boolean(coverUrl);
             const postUrl = `/${post.slug}/`;
             const publishedDate = new Date(postData.published).toLocaleDateString('zh-CN');
             const excerpt = postData.excerpt || postData.description || '';
@@ -221,12 +310,12 @@ const facetChips = buildFacetChips(posts.map((post) => post.facets));
                                     </div>
                                     
                                     <img 
-                                        src="${postData.image}" 
-                                        alt="Cover image of ${postData.title}"
+                                        src="${coverUrl}" 
+                                        alt="${postData.title}"
                                         class="search-card-image w-full h-full object-cover transition-all duration-300 group-hover/image:scale-105 opacity-0"
                                         loading="lazy"
-                                        onload="this.style.opacity='1'; this.parentElement.querySelector('.image-loading').style.display='none';"
-                                        onerror="this.parentElement.querySelector('.image-loading').innerHTML='<svg class=\\"w-8 h-8 text-gray-400 dark:text-gray-500\\" fill=\\"currentColor\\" viewBox=\\"0 0 24 24\\"><path d=\\"M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z\\"/></svg>'; this.style.display='none';"
+                                        decoding="async"
+                                        data-cover
                                     />
                                     
                                     <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover/image:opacity-100 transition-opacity duration-300"></div>
