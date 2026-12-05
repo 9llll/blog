@@ -1,63 +1,22 @@
 ---
 import { getCollection } from "astro:content";
-import { getImage } from "astro:assets";
-import path from "node:path";
 import BoardNav from "@components/resource/BoardNav.astro";
 import SiteAside from "@components/resource/SiteAside.astro";
 import ResourceLayout from "@layouts/ResourceLayout.astro";
 
-import { rootCoverModules } from "@/utils/search-cover";
-import { resolveCoverImage } from "@/utils/cover-image";
 import { toPublicPost } from "@/utils/public-post";
 import { buildFacetChips } from "@/utils/search-facets";
 
 const allPosts = await getCollection("posts");
 const POSTS_PER_PAGE = 10;
 
-// 搜索只用得到标题 / 摘要 / 标签 / 分类 / 封面 / 日期，
+// 搜索只用得到标题 / 摘要 / 标签 / 分类 / 日期，
 // 正文（含下载地址、访问密码、提取码）不需要内联进页面 ——
 // 否则搜索页源码里会直接暴露这些敏感信息。
 // 注意：不能只解构掉 body 再 `...rest`，entry 上的 rendered.html 同样是完整正文。
-const posts = await Promise.all(
-	allPosts.map(async (post) => ({
-		...toPublicPost(post),
-		coverUrl: await resolveCoverUrl(post),
-	})),
-);
-
-/**
- * 把 frontmatter 里的 CMS 原图路径（如 images/yjd/3uiyj1.avif）解析成构建产物地址。
- *
- * 搜索结果是客户端渲染的，用不了 <Image> 组件；直接把原始路径塞给 <img> 会 404
- * （内容图片都在 src/content/posts 下，构建后才变成 /_astro/xxx.avif），
- * 而 404 在页面上表现为卡片永久转圈的加载占位。
- * 这里在构建期解析一次，统一出 400px 宽的 avif（卡片显示约 200px，够 2x 屏）。
- */
-async function resolveCoverUrl(post: (typeof allPosts)[number]): Promise<string> {
-	const raw = resolveCoverImage((post.data.image ?? "").trim(), post.id);
-	if (!raw) return "";
-	if (/^(https?:)?\/\//i.test(raw) || raw.startsWith("data:")) return raw;
-
-	const dir = path.posix.dirname(post.id.replace(/\\/g, "/"));
-	const candidates = [
-		`../content/posts/${dir === "." ? "" : `${dir}/`}${raw}`,
-		`../content/posts/${raw}`,
-	];
-
-	for (const key of candidates) {
-		const normalized = key.replace(/\/{2,}/g, "/");
-		const img = rootCoverModules[normalized];
-		if (!img) continue;
-		try {
-			const optimized = await getImage({ src: img, width: 400, format: "avif" });
-			return optimized.src;
-		} catch {
-			// 极端情况下不阻断构建，退回原图地址
-			return img.src;
-		}
-	}
-	return "";
-}
+//
+// 列表按「论坛帖列表」版式渲染（无封面），所以这里不再解析封面地址。
+const posts = allPosts.map((post) => toPublicPost(post));
 
 // 快捷筛选标签：免费资源 / 加密资源 / 各网盘 / 有提取码，只保留真实有文章的那些
 const facetChips = buildFacetChips(posts.map((post) => post.facets));
@@ -236,171 +195,85 @@ const facetChips = buildFacetChips(posts.map((post) => post.facets));
             }
             if (noResults) noResults.style.display = 'none';
 
-            const resultsHtml = pageResults.map(post => renderPostCard(post)).join('');
+            const rowsHtml = pageResults.map(post => renderRow(post)).join('');
+            const listHtml = `<div class="divide-y divide-[var(--line-divider)] overflow-hidden rounded-lg border border-[var(--line-divider)] bg-[var(--card-bg)]">${rowsHtml}</div>`;
             const paginationHtml = totalPages > 1 ? renderPagination(totalPages) : '';
             
             if (searchResults) {
-                searchResults.innerHTML = resultsHtml + paginationHtml;
-                settleCovers(searchResults);
+                searchResults.innerHTML = listHtml + paginationHtml;
             }
         }
 
-        /* ---------- 卡片封面：加载态收尾 ---------- */
-        const COVER_ERROR_SVG = '<svg class="w-8 h-8 text-gray-400 dark:text-gray-500" fill="currentColor" viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>';
+        /* ---------- 渲染辅助 ---------- */
+        const ROW_BADGE = 'shrink-0 rounded px-1.5 py-0.5 text-[10.5px] font-bold leading-none text-white';
 
-        function coverBox(img) {
-            return img.closest('a')?.querySelector('.image-loading') || null;
+        function escapeHtml(value) {
+            return String(value == null ? '' : value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
         }
 
-        function coverLoaded(img) {
-            img.style.opacity = '1';
-            const box = coverBox(img);
-            if (box) box.style.display = 'none';
+        // 分类只取末级：「游戏资源/即时战斗」→「即时战斗」，左栏放不下完整路径
+        function lastCategoryName(category) {
+            const raw = Array.isArray(category) ? category[0] : category;
+            if (!raw) return '';
+            const segments = String(raw).split('/').map((s) => s.trim()).filter(Boolean);
+            return segments[segments.length - 1] || '';
         }
 
-        function coverFailed(img) {
-            img.style.display = 'none';
-            const box = coverBox(img);
-            if (box) box.innerHTML = COVER_ERROR_SVG;
+        // 与首页列表一致：YYYY-MM-DD
+        function formatDate(value) {
+            if (!value) return '';
+            const d = new Date(value);
+            if (Number.isNaN(d.getTime())) return '';
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         }
+
+        const ICON_PERSON = '<svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12a5 5 0 100-10 5 5 0 000 10zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5z"/></svg>';
+        const ICON_CLOCK = '<svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7.5V12l3 1.8"/></svg>';
+        const ICON_CHEVRON = '<svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>';
 
         /**
-         * 图片是 innerHTML 动态插入的：要么走事件委托，要么每次渲染后主动检查。
-         * 这里两样都做 —— 缓存命中的图不会再触发 load，只靠监听会一直转圈。
+         * 一行一条结果，结构对齐首页论坛列表：
+         * 左侧分类栏（窄屏隐藏）→ 标题 / 摘要 / 徽章+作者+日期 → 右侧箭头。
+         * 不用封面：搜索结果以「快速扫标题」为主，大图会把一屏能看的条数压到 2~3 条。
          */
-        function settleCovers(root) {
-            if (!root) return;
-            root.querySelectorAll('img[data-cover]').forEach((img) => {
-                if (!img.complete) return;
-                if (img.naturalWidth > 0) coverLoaded(img);
-                else coverFailed(img);
-            });
-        }
-
-        document.addEventListener('load', (e) => {
-            const t = e.target;
-            if (t instanceof HTMLImageElement && t.hasAttribute('data-cover')) coverLoaded(t);
-        }, true);
-
-        document.addEventListener('error', (e) => {
-            const t = e.target;
-            if (t instanceof HTMLImageElement && t.hasAttribute('data-cover')) coverFailed(t);
-        }, true);
-
-        // 渲染文章卡片
-        function renderPostCard(post) {
+        function renderRow(post) {
             const postData = post.data || post;
-            // coverUrl 是构建期解析好的 /_astro/*.avif；原来的 image 是 CMS 原路径，直接给 <img> 会 404。
-            // 注意它挂在 post 顶层（toPublicPost 的 data 里没有），两处都要认。
-            const coverUrl = post.coverUrl || postData.coverUrl || '';
-            const hasCover = Boolean(coverUrl);
+            const facets = post.facets || {};
             const postUrl = `/${post.slug}/`;
-            const publishedDate = new Date(postData.published).toLocaleDateString('zh-CN');
-            const excerpt = postData.excerpt || postData.description || '';
-            
+            const title = escapeHtml(postData.title);
+            const excerpt = escapeHtml(postData.excerpt || postData.description || '');
+            const category = escapeHtml(lastCategoryName(postData.category));
+            const author = escapeHtml(postData.author || '');
+            const date = formatDate(postData.published);
+
             return `
-                <article class="group relative bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600 shadow-sm hover:shadow-lg dark:shadow-gray-900/20 transition-all duration-300 overflow-hidden mb-6">
-                    <div class="p-6 ${hasCover ? 'grid grid-cols-1 md:grid-cols-[200px_1fr] gap-6 items-start' : ''}">
-                        ${hasCover ? `
-                            <div class="relative rounded-lg overflow-hidden bg-gray-100 dark:bg-gray-700" style="aspect-ratio: 16/10;">
-                                <a href="${postUrl}" aria-label="${postData.title}" class="block h-full w-full group/image">
-                                    <!-- 加载占位符 -->
-                                    <div class="image-loading absolute inset-0 flex items-center justify-center bg-gray-100 dark:bg-gray-700">
-                                        <div class="loading-spinner w-8 h-8 border-2 border-gray-300 dark:border-gray-600 border-t-blue-500 rounded-full animate-spin"></div>
-                                    </div>
-                                    
-                                    <img 
-                                        src="${coverUrl}" 
-                                        alt="${postData.title}"
-                                        class="search-card-image w-full h-full object-cover transition-all duration-300 group-hover/image:scale-105 opacity-0"
-                                        loading="lazy"
-                                        decoding="async"
-                                        data-cover
-                                    />
-                                    
-                                    <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover/image:opacity-100 transition-opacity duration-300"></div>
-                                    <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover/image:opacity-100 transition-opacity duration-300">
-                                        <div class="bg-white/90 dark:bg-gray-800/90 rounded-full p-2 backdrop-blur-sm">
-                                            <svg class="w-5 h-5 text-gray-700 dark:text-gray-300" fill="currentColor" viewBox="0 0 24 24">
-                                                <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/>
-                                            </svg>
-                                        </div>
-                                    </div>
-                                </a>
-                            </div>
-                        ` : ''}
-                        
-                        <div class="flex flex-col justify-start min-w-0">
-                            ${post.facets && post.facets.kindLabel ? `
-                                <div class="flex flex-wrap items-center gap-1.5 mb-2">
-                                    <span class="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-semibold text-white" style="background:${post.facets.kindColor}">
-                                        ${post.facets.kindLabel}
-                                    </span>
-                                    ${(post.facets.netdiskLabels || []).map(label => `
-                                        <span class="inline-flex items-center rounded-md border border-gray-200 dark:border-gray-700 px-2 py-0.5 text-[11px] text-gray-600 dark:text-gray-300">
-                                            ${label}
-                                        </span>
-                                    `).join('')}
-                                    ${post.facets.hasCode ? `
-                                        <span class="inline-flex items-center rounded-md border border-gray-200 dark:border-gray-700 px-2 py-0.5 text-[11px] text-gray-600 dark:text-gray-300">
-                                            有提取码
-                                        </span>
-                                    ` : ''}
-                                </div>
-                            ` : ''}
-                            <h2 class="mb-3">
-                                <a 
-                                    href="${postUrl}"
-                                    class="group/title block font-bold text-xl text-gray-900 dark:text-gray-100 hover:text-blue-600 dark:hover:text-blue-400 transition-colors duration-200 line-clamp-2"
-                                >
-                                    ${postData.title}
-                                    <svg class="inline-block w-5 h-5 ml-1 opacity-0 group-hover/title:opacity-100 transform translate-x-0 group-hover/title:translate-x-1 transition-all duration-200 text-blue-600 dark:text-blue-400" fill="currentColor" viewBox="0 0 24 24">
-                                        <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/>
-                                    </svg>
-                                </a>
-                            </h2>
+                <a href="${postUrl}" class="group flex items-stretch transition-colors hover:bg-[var(--btn-regular-bg)]">
+                    <div class="hidden w-[104px] shrink-0 items-center border-r border-[var(--line-divider)] px-4 py-3.5 text-[12.5px] leading-snug text-black/40 dark:text-white/40 sm:flex">
+                        <span class="line-clamp-2">${category || '未分类'}</span>
+                    </div>
 
-                            ${excerpt ? `
-                                <p class="text-gray-600 dark:text-gray-300 mb-4 line-clamp-2 text-sm leading-relaxed hidden min-[700px]:block">
-                                    ${excerpt}
-                                </p>
-                            ` : ''}
-                            
-                            <div class="flex flex-wrap items-center gap-4 text-sm text-gray-500 dark:text-gray-400 mb-3">
-                                <time class="flex items-center gap-1.5 hover:text-gray-700 dark:hover:text-gray-300 transition-colors">
-                                    <svg class="w-4 h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24">
-                                        <path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/>
-                                    </svg>
-                                    <span>${publishedDate}</span>
-                                </time>
-                                
-                                ${postData.category ? `
-                                    <span class="flex items-center gap-1.5 hover:text-gray-700 dark:hover:text-gray-300 transition-colors">
-                                        <svg class="w-4 h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24">
-                                            <path d="M10 4H4c-1.11 0-2 .89-2 2v12c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2h-8l-2-2z"/>
-                                        </svg>
-                                        <span>${postData.category}</span>
-                                    </span>
-                                ` : ''}
-                            </div>
-
-                            ${postData.tags && postData.tags.length > 0 ? `
-                                <div class="flex flex-wrap gap-2 max-[700px]:hidden">
-                                    ${postData.tags.slice(0, 4).map(tag => `
-                                        <span class="inline-flex items-center px-2.5 py-1 text-xs font-medium bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-full transition-colors duration-200 cursor-default">
-                                            ${tag}
-                                        </span>
-                                    `).join('')}
-                                    ${postData.tags.length > 4 ? `
-                                        <span class="inline-flex items-center px-2.5 py-1 text-xs font-medium text-gray-500 dark:text-gray-400 cursor-default">
-                                            +${postData.tags.length - 4} 更多
-                                        </span>
-                                    ` : ''}
-                                </div>
-                            ` : ''}
+                    <div class="min-w-0 flex-1 px-4 py-3.5">
+                        <h2 class="truncate text-[15px] font-semibold text-black/85 transition-colors group-hover:text-[var(--primary)] dark:text-white/85">
+                            ${title}
+                        </h2>
+                        ${excerpt ? `<p class="mt-1 line-clamp-1 text-[12.5px] text-black/45 dark:text-white/45">${excerpt}</p>` : ''}
+                        <div class="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11.5px] text-black/35 dark:text-white/35">
+                            ${facets.kindLabel ? `<span class="${ROW_BADGE}" style="background:${facets.kindColor}">${facets.kindLabel}</span>` : ''}
+                            ${author ? `<span class="inline-flex items-center gap-1">${ICON_PERSON}${author}</span>` : ''}
+                            ${date ? `<span class="inline-flex items-center gap-1">${ICON_CLOCK}${date}</span>` : ''}
+                            ${category ? `<span class="sm:hidden">${category}</span>` : ''}
                         </div>
                     </div>
-                </article>
+
+                    <div class="flex shrink-0 items-center pr-4 text-black/15 dark:text-white/25">
+                        ${ICON_CHEVRON}
+                    </div>
+                </a>
             `;
         }
 
@@ -548,50 +421,12 @@ const facetChips = buildFacetChips(posts.map((post) => post.facets));
     </script>
 
     <style>
+        /* 动态插入的行用不到 Astro 的 scoped 样式，截断一律走 Tailwind 的 line-clamp 工具类 */
         .line-clamp-2 {
             display: -webkit-box;
             -webkit-line-clamp: 2;
             -webkit-box-orient: vertical;
             overflow: hidden;
-        }
-        
-        /* 图片加载动画 */
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-        
-        .animate-spin {
-            animation: spin 1s linear infinite;
-        }
-        
-        .search-card-image {
-            transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out;
-        }
-        
-        .image-loading {
-            transition: opacity 0.3s ease-in-out;
-        }
-        
-        /* 骨架屏效果 */
-        @keyframes shimmer {
-            0% {
-                background-position: -200px 0;
-            }
-            100% {
-                background-position: calc(200px + 100%) 0;
-            }
-        }
-        
-        .loading-shimmer {
-            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
-            background-size: 200px 100%;
-            animation: shimmer 1.5s infinite;
-        }
-        
-        .dark .loading-shimmer {
-            background: linear-gradient(90deg, #374151 25%, #4b5563 50%, #374151 75%);
-            background-size: 200px 100%;
         }
     </style>
 
