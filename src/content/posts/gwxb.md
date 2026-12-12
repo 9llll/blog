@@ -31,3 +31,17 @@ comment: true
 配套资源齐全，VM 一键部署上手门槛低，跟着视频教程就能快速开玩，不管是自己单机体验、调试玩法还是研究服务端源码都很合适，截图里玄宝界面、召唤兽面板、副本任务、商城、月卡特权、人物属性面板都能直观看到效果，大量经典和新增玩法都能正常体验。
 
 ![](images/gwxb/6b1a5cd3b8aca.avif)
+
+![](images/gwxb/6b1a5cd3b8de9.avif)
+
+![](images/gwxb/6b1a5cd3bead3.avif)
+
+![](images/gwxb/6b1a5cd4c9143.avif)
+
+![](images/gwxb/O1-CN01-Ih-IJu-N2-Em2x9-ZSKoj-4611686018427386882-0-fleamarket-jpg-790x10000-Q90-jpg.avif)
+
+![](images/gwxb/O1-CN01-IYYxl02-Em2x9exvy-A-4611686018427386882-0-fleamarket-jpg-790x10000-Q90-jpg.avif)
+
+![](images/gwxb/O1-CN01i-NEDVh2-ENJZJQ5n-N6-4611686018427387708-0-xy-item-jpg-790x10000-Q90-jpg.avif)
+
+![](images/gwxb/O1-CN012-KYXm-T2-Em2x-ASV2-Th-4611686018427386882-0-fleamarket-jpg-790x10000-Q90-jpg.avif)
