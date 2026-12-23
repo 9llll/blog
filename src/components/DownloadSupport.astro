@@ -165,7 +165,7 @@ function askPassword(
 			const qrSrc = btn.dataset.dlQr || "/images/wechat-qr.png";
 			qrhint.style.display = "flex";
 			qrhint.innerHTML =
-				`<img src="${qrSrc}" alt="公众号二维码" style="width:88px;height:88px;border-radius:10px;border:1px solid rgba(128,128,128,.25);object-fit:cover;flex:none" />` +
+				`<img src="${qrSrc}" alt="公众号二维码" style="width:88px;height:88px;border-radius:10px;border:1px solid rgba(128,128,128,.25);object-fit:cover;flex:none;cursor:zoom-in" />` +
 				'<div style="font-size:.8rem;line-height:1.7;min-width:0">' +
 				"<div style=\"font-weight:600\">扫码关注公众号获取下载密码</div>" +
 				(postNo
@@ -378,5 +378,93 @@ document.addEventListener("click", async (e) => {
 		startDownload(url, name);
 		return;
 	}
+});
+
+/* ------------------------------------------------------------------ *
+ * 二维码点击放大（灯箱）
+ *
+ * 侧栏说明卡、正文说明卡、下载卡片里的内联小图、密码弹框里的二维码
+ * 都是 /images/wechat-qr.png；统一用事件委托按 src 识别，动态插入的
+ * 弹框二维码也能生效。点击后全屏展示大图，点任意处 / Esc 关闭。
+ * ------------------------------------------------------------------ */
+let qrOverlay: HTMLDivElement | null = null;
+
+function closeQrZoom() {
+	if (!qrOverlay) return;
+	const el = qrOverlay;
+	qrOverlay = null;
+	document.documentElement.style.overflow = el.dataset.prevOverflow ?? "";
+	window.removeEventListener("keydown", onQrZoomKeydown, true);
+	el.remove();
+}
+
+function onQrZoomKeydown(e: KeyboardEvent) {
+	if (e.key === "Escape" && qrOverlay) {
+		// 捕获阶段拦住，避免 Esc 同时把底下的密码弹框也关掉
+		e.preventDefault();
+		e.stopImmediatePropagation();
+		e.stopPropagation();
+		closeQrZoom();
+	}
+}
+
+function openQrZoom(src: string, alt: string) {
+	closeQrZoom();
+	const overlay = document.createElement("div");
+	overlay.id = "qr-zoom-overlay";
+	overlay.setAttribute("role", "dialog");
+	overlay.setAttribute("aria-modal", "true");
+	overlay.setAttribute("aria-label", "二维码大图");
+	overlay.dataset.prevOverflow = document.documentElement.style.overflow;
+	overlay.style.cssText =
+		"position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;background:rgba(0,0,0,.8);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);cursor:zoom-out;overscroll-behavior:contain;-webkit-tap-highlight-color:transparent";
+
+	const img = document.createElement("img");
+	img.src = src;
+	img.alt = alt || "公众号二维码";
+	img.draggable = false;
+	img.style.cssText =
+		"display:block;width:auto;height:auto;max-width:min(90vw,540px);max-height:78vh;border-radius:16px;background:#fff;padding:8px;box-shadow:0 18px 60px rgba(0,0,0,.5);object-fit:contain;user-select:none;-webkit-user-drag:none";
+
+	const tip = document.createElement("div");
+	tip.textContent = "点击任意处或按 Esc 关闭";
+	tip.style.cssText =
+		"font-size:12px;line-height:1;color:rgba(255,255,255,.72);letter-spacing:.02em;pointer-events:none";
+
+	overlay.append(img, tip);
+	overlay.addEventListener("click", (e) => {
+		e.preventDefault();
+		e.stopPropagation();
+		closeQrZoom();
+	});
+	document.body.appendChild(overlay);
+	document.documentElement.style.overflow = "hidden";
+	qrOverlay = overlay;
+	window.addEventListener("keydown", onQrZoomKeydown, true);
+
+	overlay.animate?.([{ opacity: 0 }, { opacity: 1 }], {
+		duration: 160,
+		easing: "ease-out",
+	});
+	img.animate?.(
+		[
+			{ opacity: 0, transform: "scale(.9)" },
+			{ opacity: 1, transform: "scale(1)" },
+		],
+		{ duration: 180, easing: "ease-out" },
+	);
+}
+
+document.addEventListener("click", (e) => {
+	const target = e.target as HTMLElement | null;
+	if (!target || typeof target.closest !== "function") return;
+	if (target.closest("#qr-zoom-overlay")) return;
+	const img = target.closest("img");
+	if (!(img instanceof HTMLImageElement)) return;
+	const src = img.getAttribute("src") || "";
+	if (!/wechat-qr/i.test(src) && img.dataset.zoom !== "qr") return;
+	e.preventDefault();
+	e.stopPropagation();
+	openQrZoom(img.currentSrc || img.src, img.alt);
 });
 </script>

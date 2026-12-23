@@ -112,6 +112,11 @@
     @apply cursor-zoom-in
 }
 
+/* 公众号二维码：点击可放大查看（见 DownloadSupport.astro） */
+img[src*="wechat-qr"] {
+    cursor: zoom-in;
+}
+
 ::selection {
     background-color: var(--selection-bg)
 }
