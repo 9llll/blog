@@ -1,5 +1,7 @@
 ---
 title: 苹果cmsV10 MXone Pro自适应2.0影视视频模板源码 带采集
+postNo: 529
+downloadHint: 关注公众号，回复编号 529 获取下载密码
 downloadLinks: 苹果cmsV10 MXone Pro自适应2.0影视视频模板源码 带采集|https://8x8.lanzout.com/ieJND4h8plef
 description: 很多seo站点都在用的模板，分享给大家喜欢的就下载吧！
 published: 2026-11-25

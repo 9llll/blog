@@ -102,6 +102,13 @@ const postsCollection = defineCollection({
 			}, z.union([z.string(), z.array(z.record(z.string(), z.unknown()))]).optional())
 			.optional(),
 
+		/**
+		 * 文章数字编号（从 500 起，按发布时间顺序分配）。
+		 * 读者关注公众号后回复该编号，即可获取本文对应的下载密码；
+		 * 编号与密码的对应关系见 scripts/assign-post-no.mjs 输出的映射表。
+		 */
+		postNo: z.number().int().min(500).optional(),
+
 		/** 下载密码获取方式（展示在密码弹框里，不属于敏感信息） */
 		downloadHint: z.string().optional().default(""),
 		/** 是否开启评论（保留字段，兼容其他来源的写法） */

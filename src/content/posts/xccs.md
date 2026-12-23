@@ -1,7 +1,8 @@
 ---
 title: 【星辰传说之名器星尘】3D MMORPG端游
+postNo: 530
 downloadLinks: 星辰传说之名器星尘|https://pan.baidu.com/s/10hBdkR3fKxz5qspunmOxBQ|8888|79593
-downloadHint: 邮箱：golooo@qq.com
+downloadHint: 关注公众号，回复编号 530 获取下载密码
 published: 2026-11-30
 updated: 2026-11-30
 tags:

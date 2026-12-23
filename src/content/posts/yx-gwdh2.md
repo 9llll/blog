@@ -1,8 +1,9 @@
 ---
 title: 【单机】大话西游2 光武单机全修复精修版本（虚拟机版本）发布
+postNo: 503
 downloadLinks: 大话西游2
   光武单机全修复精修版（虚拟机版本）|https://pan.baidu.com/s/1Q2EEt4JLMG0OLF3I-IQfCw|561j|18600
-downloadHint: 邮箱：golooo@qq.com
+downloadHint: 关注公众号，回复编号 503 获取下载密码
 description: 大话西游2 光武单机全修复精修版本的整理记录：基于官方逻辑真实修正、全系统功能稳定运行，含角色养成与战斗系统亮点，以及虚拟机版本网盘下载与提取码。
 published: 2026-10-07
 updated: 2026-10-07

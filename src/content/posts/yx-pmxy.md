@@ -1,7 +1,8 @@
 ---
 title: 【服务器架设】大话回合手游【缥缈西游之小熊定制完整多区修复版】
+postNo: 504
 downloadLinks: 缥缈西游之小熊定制|https://pan.baidu.com/s/1cwReoLRHsPZYPw-pZt9quQ|9jd4|10068
-downloadHint: 邮箱：golooo@qq.com
+downloadHint: 关注公众号，回复编号 504 获取下载密码
 description: 大话回合手游小熊定制版的多区修复整合包记录：包含 Linux 手工服务端搭建与管理后台、CDK
   后台、安卓与苹果双端客户端，以及本版本相对前代修复与调整的完整清单。
 published: 2026-10-07

@@ -1,7 +1,8 @@
 ---
 title: 【单机】大话西游2单机一键端AI假人一键组队功能3Ui假人精修版仿官14称谓
+postNo: 510
 downloadLinks: 大话西游2单机一键端|https://pan.baidu.com/s/1Iwat2opZHGM4SymVDGFstw|8888|11259
-downloadHint: 邮箱：golooo@qq.com
+downloadHint: 关注公众号，回复编号 510 获取下载密码
 description: 大话西游2单机一键端AI假人一键组队功能3Ui假人精修版仿官14称谓
 published: 2026-11-02
 updated: 2026-11-02

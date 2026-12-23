@@ -1,5 +1,7 @@
 ---
 title: 【Windows】YUAN-ERP进销存|ERP软件中小企业福音你值得拥有
+postNo: 509
+downloadHint: 关注公众号，回复编号 509 获取下载密码
 description: Yuan-Erp 是一个把仓库、进销存、权限与报表收进一个 exe 里的"仓库大脑"。
 published: 2026-10-24
 updated: 2026-10-24

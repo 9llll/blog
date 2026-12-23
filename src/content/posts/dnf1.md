@@ -1,8 +1,9 @@
 ---
 title: 【单机】[DNF86] 晴空技改版丨价值三千商业宽屏改丨全新国服技能
+postNo: 519
 downloadLinks: 【DNF86】
   晴空技改版/价值三千商业宽屏改/全新国服技能|https://pan.baidu.com/s/1Xzc0WAdtOQI7iuJm6h9ZFw|8888|10248
-downloadHint: 邮箱：golooo@qq.com
+downloadHint: 关注公众号，回复编号 519 获取下载密码
 description: 这款 DNF86 晴空技改版单机版质感拉满，基于三千元商业端改造，宽屏显示适配国服技能体验，全职业三觉技能特效炸裂，连招手感远超普通单机版。
 published: 2026-11-23
 updated: 2026-11-23

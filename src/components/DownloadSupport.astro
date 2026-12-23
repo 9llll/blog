@@ -122,6 +122,7 @@ function buildModal(): HTMLElement {
 		'<div class="card-base shadow-lg" style="max-width:26rem;width:100%;padding:1.5rem;border-radius:1rem">' +
 		'<div data-fd="title" style="font-weight:700;font-size:1.05rem;margin-bottom:.35rem"></div>' +
 		'<div data-fd="desc" style="font-size:.8rem;opacity:.65;margin-bottom:1rem"></div>' +
+		'<div data-fd="qrhint" style="display:none;align-items:center;gap:.8rem;margin-bottom:.85rem;padding:.65rem;border-radius:.75rem;background:rgba(128,128,128,.1)"></div>' +
 		'<div data-fd="hint" style="font-size:.75rem;opacity:.6;margin-bottom:.6rem;display:none"></div>' +
 		'<input data-fd="input" type="password" autocomplete="off" style="width:100%;padding:.6rem .75rem;border-radius:.5rem;border:1px solid rgba(128,128,128,.35);background:transparent;color:inherit;outline:none" />' +
 		'<div data-fd="error" style="font-size:.75rem;color:#ef4440;margin-top:.5rem;display:none"></div>' +
@@ -147,6 +148,7 @@ function askPassword(
 		const title = q("title");
 		const desc = q("desc");
 		const hint = q("hint");
+		const qrhint = q("qrhint");
 		const input = q("input") as HTMLInputElement;
 		const error = q("error");
 		const cancel = q("cancel");
@@ -155,6 +157,21 @@ function askPassword(
 		title.textContent = btn.dataset.dlTitle ?? "";
 		desc.textContent = btn.dataset.dlDesc ?? "";
 		input.placeholder = btn.dataset.dlPlaceholder ?? "";
+
+		if (btn.dataset.dlHash) {
+			// 加密资源：显示公众号二维码 + 文章编号，提示扫码回复编号拿密码
+			const postNo = (btn.dataset.dlPostno ?? "").replace(/[^\d]/g, "");
+			const qrSrc = btn.dataset.dlQr || "/images/wechat-qr.png";
+			qrhint.style.display = "flex";
+			qrhint.innerHTML =
+				`<img src="${qrSrc}" alt="公众号二维码" style="width:88px;height:88px;border-radius:10px;border:1px solid rgba(128,128,128,.25);object-fit:cover;flex:none" />` +
+				'<div style="font-size:.8rem;line-height:1.7;min-width:0">' +
+				"<div style=\"font-weight:600\">扫码关注公众号获取下载密码</div>" +
+				(postNo
+					? `<div>回复文章编号 <b style="display:inline-block;padding:1px 8px;border-radius:6px;background:var(--primary);color:#fff;font-size:.9rem">${postNo}</b></div>`
+					: "<div>回复本文对应的数字编号</div>") +
+				"</div>";
+		}
 
 		if (btn.dataset.dlHint) {
 			hint.style.display = "block";

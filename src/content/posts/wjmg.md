@@ -1,7 +1,8 @@
 ---
 title: 【单机】物集西游魔改版+可带99龙骨+5颗内丹+成长率轻松破10+物集单机+免虚拟机+直接上手体验!
+postNo: 507
 downloadLinks: 物集单机+免虚拟机+解压即可上手体验!|https://pan.baidu.com/s/1d5vAbDKgV9lPHUt510NZLA|8888|11369
-downloadHint: 邮箱：golooo@qq.com
+downloadHint: 关注公众号，回复编号 507 获取下载密码
 description: 物集西游魔改版10级仙器100级神兵+庭院种植+启灵系统+可带99龙骨+5颗内丹+七座骑+带3个坐骑技能+成长率轻松破10+物集单机+免虚拟机+直接上手体验!
 published: 2026-10-24
 updated: 2026-10-24

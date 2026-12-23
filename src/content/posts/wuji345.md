@@ -1,7 +1,8 @@
 ---
 title: 【单机】物集互通大话西游回合制怀旧《345机器人飞升版-虚拟机版本》
+postNo: 508
 downloadLinks: 物集西游345机器人|https://pan.baidu.com/s/1M-f59WjcQpJDdOrjTwZEAQ|8888|10101
-downloadHint: 邮箱：golooo@qq.com
+downloadHint: 关注公众号，回复编号 508 获取下载密码
 description: 真实千秋册，独家官职系统，八十一难等你挑战！技能全生效，增加抗性上限，修复无数BUG，端游体验绝佳。真实新神兽不夜天技能，机器人智能领双倍经验，不再呆板。每日更新修复，确保最佳状态。同步新地图、召唤兽，种族平衡已调整。
 published: 2026-10-24
 updated: 2026-10-24

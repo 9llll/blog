@@ -1,5 +1,7 @@
 ---
 title: 【单机】【修仙西游 AI修复一键端】160阶仙器+烧香+10000坐骑端
+postNo: 513
+downloadHint: 关注公众号，回复编号 513 获取下载密码
 downloadLinks: 修仙西游 AI修复一键端|https://pan.baidu.com/s/1TeIR7zrnMl6as3MhCGtQ5Q|8888
 description: |-
   一键启动、关闭，自带GM工具，想要什么自己发，仙器增加100-160阶【实测伤害破亿】

@@ -62,6 +62,8 @@ export function remarkDownloadList() {
 		const list = [];
 		// 本篇文章的自动封面（没写 cover 的卡片都用它）
 		const autoCover = pickAutoCover(tree, data.astro?.frontmatter ?? {});
+		// 文章数字编号（500 起）：下载卡片 / 密码弹框都要显示「回复编号 N 获取密码」
+		const postNo = Number(data.astro?.frontmatter?.postNo) || 0;
 
 		visit(tree, (node) => {
 			if (
@@ -99,13 +101,16 @@ export function remarkDownloadList() {
 			const cover = str("cover");
 			const tag = str("tag");
 
-			// 没显式写 cover 时，把自动封面挂到指令上（交给 rehype 阶段渲染）。
+			// 下载卡片封面统一显示「文章第一张图」：
+			// 有正文首图时一律用 autoCover（优先于作者手写的 cover）；
+			// 没有正文首图才回退 cover / 默认占位图。
 			// 用独立的 autocover 属性而不是直接写 cover：cover 会被
 			// resolveDownloadCover 当成 /public 下裸文件名补成 /images/...，
 			// 而自动封面是内容集合相对路径，必须原样交给 Astro 的图像管线。
-			if (!cover && autoCover) {
-				node.attributes = { ...attrs, autocover: autoCover };
-			}
+			const nextAttrs = { ...attrs };
+			if (autoCover) nextAttrs.autocover = autoCover;
+			if (postNo) nextAttrs.postno = String(postNo);
+			node.attributes = nextAttrs;
 
 			const nd = isPay ? null : resolveNetdisk(icon, url);
 
@@ -123,8 +128,8 @@ export function remarkDownloadList() {
 				netdisk: nd
 					? { label: nd.label ?? "", color: nd.color ?? "", src: nd.src ?? "", kind: nd.kind }
 					: null,
-				/** 规范化后的封面（显式 cover 走老规则，未填则用文章第一张图） */
-				cover: cover ? resolveDownloadCover(cover) : autoCover || resolveDownloadCover(""),
+				/** 规范化后的封面（文章第一张图优先，其次显式 cover，最后占位图） */
+				cover: autoCover || (cover ? resolveDownloadCover(cover) : resolveDownloadCover("")),
 				/** 付费资源的外链购买页（本身就是公开页面） */
 				buy: isPay ? buy : "",
 				/** 是否带网盘提取码：只给「复制提取码」按钮做显隐，本身不是秘密 */

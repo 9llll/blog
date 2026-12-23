@@ -1,7 +1,8 @@
 ---
 title: 【单机】《虎卫传奇》热血虎卫2019总结版一键即玩服务端：充值+架设+修改及外网教程
+postNo: 524
 downloadLinks: 《虎卫传奇》热血虎卫2019总结版一键即玩服务端：充值+架设+修改及外网教程|https://pan.baidu.com/s/1ngpK9ZW-cTFo6WSaWf7t9w|58jw
-downloadHint: 邮箱：golooo@qq.com
+downloadHint: 关注公众号，回复编号 524 获取下载密码
 description: 本资源为页游服务端《虎卫传奇》热血虎卫2019总结版，采用一键即玩形式整理，配套充值、架设、修改及外网相关教程，方便用户按需部署与调整。
 published: 2026-11-24
 updated: 2026-11-24

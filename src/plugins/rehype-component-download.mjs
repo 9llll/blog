@@ -14,6 +14,9 @@ import {
 	dlFootFree,
 	dlFootKind,
 	dlFootLock,
+	dlHintQr,
+	dlHintRow,
+	dlHintText,
 	dlMetaRow,
 	dlNdDot,
 	dlNdImg,
@@ -100,15 +103,43 @@ function asString(value) {
 const resolveCover = resolveDownloadCover;
 
 /**
- * 封面取值优先级：显式 cover（走 /public 规则）→ 自动封面（文章第一张图，原样交给 Astro）
- * → 默认占位图。autocover 由 remark-download-list 挂上来，是内容集合相对路径，
- * 绝不能用 resolveDownloadCover 处理，否则会被补成 /images/xxx 而 404。
+ * 封面取值优先级：文章第一张图（autocover，原样交给 Astro 图像管线）
+ * → 显式 cover（走 /public 规则）→ 默认占位图。
+ * 注意 autocover 是内容集合相对路径，绝不能用 resolveDownloadCover 处理，
+ * 否则会被补成 /images/xxx 而 404。
  */
 function pickCover(explicit, auto) {
+	const a = asString(auto).trim();
+	if (a) return a;
 	const v = asString(explicit).trim();
 	if (v) return resolveCover(v);
-	const a = asString(auto).trim();
-	return a || DEFAULT_DOWNLOAD_COVER;
+	return DEFAULT_DOWNLOAD_COVER;
+}
+
+/** 公众号二维码（public/images 下） */
+const WECHAT_QR = "/images/wechat-qr.png";
+
+/** 密码获取方式兜底文案：文章有编号时提示回复编号，否则沿用联系作者 */
+function hintTextFor(hint, postNo) {
+	const h = asString(hint).trim();
+	if (h) return h;
+	const n = asString(postNo).trim();
+	return n ? `关注公众号，回复编号 ${n} 获取下载密码` : LABEL_HINT_FALLBACK;
+}
+
+/** 卡片内联的密码获取提示（小二维码 + 一句话） */
+function hintRow(hint, postNo) {
+	return h("div", { class: dlHintRow }, [
+		h("img", {
+			class: dlHintQr,
+			src: WECHAT_QR,
+			alt: "公众号二维码",
+			width: "34",
+			height: "34",
+			loading: "lazy",
+		}),
+		h("span", { class: dlHintText }, [hintTextFor(hint, postNo)]),
+	]);
 }
 
 /**
@@ -179,6 +210,7 @@ function renderShell({
 	tagClass,
 	name,
 	meta,
+	hint,
 	footLeft,
 	footLeftClass = "min-w-0",
 	footRight,
@@ -196,6 +228,7 @@ function renderShell({
 			h("div", { class: dlBody }, [
 				h("div", { class: dlTitle, title: name }, [name]),
 				meta && meta.length ? h("div", { class: dlMetaRow }, meta) : null,
+				hint || null,
 				h("div", { class: dlFoot }, [
 					h("div", { class: footLeftClass }, [footLeft]),
 					h("div", { class: dlAction }, footRight),
@@ -254,7 +287,8 @@ function normalizeItem(props) {
 	const source = asString(props.source).trim();
 	const size = asString(props.size).trim();
 	const code = cleanField(props.code);
-	const hint = asString(props.hint).trim();
+	const postno = asString(props.postno).trim();
+	const hint = asString(props.hint).trim() || hintTextFor("", postno);
 	const icon = asString(props.icon).trim();
 	const cover = asString(props.cover).trim();
 	const autocover = asString(props.autocover).trim();
@@ -274,6 +308,7 @@ function normalizeItem(props) {
 		size,
 		code,
 		hint,
+		postno,
 		icon,
 		cover,
 		autocover,
@@ -440,6 +475,9 @@ export function DownloadComponent(props, children) {
 			"data-dl-name": item.name,
 			"data-dl-hash": item.hash,
 			"data-dl-hint": item.hint ?? "",
+			// 公众号二维码与文章编号：密码弹框里展示「关注公众号回复编号 N 获取密码」
+			"data-dl-postno": item.postno ?? "",
+			"data-dl-qr": WECHAT_QR,
 			// 只有加密资源才需要；无密码的卡片前端不会显示它
 			"data-dl-hint-fallback": LABEL_HINT_FALLBACK,
 			"data-dl-title": i18n(I18nKey.downloadUnlockTitle),
@@ -463,6 +501,7 @@ export function DownloadComponent(props, children) {
 		tagClass,
 		name: item.name,
 		meta,
+		hint: lock ? hintRow(item.hint, item.postno) : null,
 		footLeft,
 		// 手机端卡片窄，封面角标已经写明「免费 / 加密」，这里不再占一行
 		footLeftClass: "min-w-0 hidden sm:block",

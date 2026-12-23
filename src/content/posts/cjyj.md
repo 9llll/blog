@@ -1,5 +1,7 @@
 ---
 title: 超级右键，支持在桌面空白处、文件、文件夹弹出右键菜单
+postNo: 526
+downloadHint: 关注公众号，回复编号 526 获取下载密码
 downloadLinks: 超级右键，支持在桌面空白处、文件、文件夹弹出右键菜单|https://lyrong5000.lanzouv.com/iRJRS4f1fbyb
 description: |-
   超级右键，支持在桌面空白处、文件、文件夹弹出右键菜单，右键菜单支持多级子菜单，

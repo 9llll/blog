@@ -1,8 +1,9 @@
 ---
 title: 【单机】策略页游-三国之戈霜王者一键单机端
+postNo: 521
 downloadLinks: 【百度网盘】策略页游-三国之戈霜王者一键单机端 |
   https://pan.baidu.com/s/1apwlgR2V3MbOme-2sMzO6A | ay1h | 47913 | 519 MB
-downloadHint: 邮箱：golooo@qq.com
+downloadHint: 关注公众号，回复编号 521 获取下载密码
 description: 策略页游-三国之戈霜王者一键单机端
 published: 2026-11-23
 updated: 2026-11-23

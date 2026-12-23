@@ -1,5 +1,7 @@
 ---
 title: 【WordPress主题】OneDown一款资源下载、技术教程、内容资讯类站点主题
+postNo: 505
+downloadHint: 关注公众号，回复编号 505 获取下载密码
 description: |-
   专为 教程站 · 素材站 · 资源站 · 会员站 · 付费内容站 打造的一体化 WordPress 主题。
 

@@ -1,9 +1,10 @@
 ---
 title: 【单机】[免虚拟机]2026年新大话2经典怀旧单机版一键端
+postNo: 518
 downloadLinks: |-
   【百度网盘】2026年新大话2经典怀旧单机版一键端|https://pan.baidu.com/s/17RRaPV-mnfCXg9dG7Qsg9w|1wau|66398
   【夸克网盘】2026年新大话2经典怀旧单机版一键端|https://pan.quark.cn/s/c8910031388d|7wVr|66398
-downloadHint: 邮箱：golooo@qq.com
+downloadHint: 关注公众号，回复编号 518 获取下载密码
 description: 全新改版，支持一账号建5角色多开，或多个账号多开。
 published: 2026-11-23
 updated: 2026-11-23

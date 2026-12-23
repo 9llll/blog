@@ -1,5 +1,7 @@
 ---
 title: 【文档】自定义指令说明：按钮与视频
+postNo: 502
+downloadHint: 关注公众号，回复编号 502 获取下载密码
 description: 本站 Markdown 扩展语法的总览：::btn 链接按钮、::video 视频播放器、::gallery 图片网格，以及下载卡片、文章引用等其它指令的入口。
 published: 2026-10-06
 updated: 2026-11-24

@@ -1,7 +1,8 @@
 ---
 title: 【单机】九天封神迷失激情单职业传奇-第十大陆-圣物打造-GOM引擎
+postNo: 520
 downloadLinks: 九天封神迷失激情单职业传奇-第十大陆-圣物打造-GOM引擎|https://pan.baidu.com/s/10GVbfdVqJ7ShYzcRo4lZPg|8888
-downloadHint: 邮箱：golooo@qq.com
+downloadHint: 关注公众号，回复编号 520 获取下载密码
 description: 九天封神迷失激情单职业是一款基于 GOM
   引擎打造的迷失类单职业传奇版本，主打散人激情打宝，设有第十大陆、圣物打造等核心养成体系，整体画风偏向国风仙侠，角色时装、武器特效华丽炫酷，开局只有单一战士职业，上手门槛简单，主打无限刀、刀刀切割的爽快战斗节奏。
 published: 2026-11-23

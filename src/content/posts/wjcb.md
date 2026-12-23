@@ -1,7 +1,8 @@
 ---
 title: 【单机】2026年物集大话西游150位超变版本、免虚拟机解压即玩
+postNo: 514
 downloadLinks: 2026年最新物集大话西游|https://pan.baidu.com/s/1l7gDhrBEX8zelswdWrb93g|8888|19651
-downloadHint: 邮箱：golooo@qq.com
+downloadHint: 关注公众号，回复编号 514 获取下载密码
 description: 超多地图 超多玩法 超多宝宝 技能秒10 超变150位
 published: 2026-11-06
 updated: 2026-11-06

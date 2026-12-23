@@ -1,5 +1,7 @@
 ---
 title: 【PHP项目源码】纯 PHP + MySQL 编写的完整「应用市场 / APP 下载站」整站源码
+postNo: 506
+downloadHint: 关注公众号，回复编号 506 获取下载密码
 description: 一套纯 PHP + MySQL 编写的完整「应用市场 / APP 下载站」整站源码，仿主流应用市场风格，含前台用户站 + 后台管理系统
   + 支付系统，图形化安装向导，宝塔一键部署，开箱即用。
 published: 2026-10-24

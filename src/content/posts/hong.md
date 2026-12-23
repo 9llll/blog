@@ -1,5 +1,7 @@
 ---
 title: 【单机】红警2025高清重置版安装包，单机游戏，win7/10/11全兼容
+postNo: 512
+downloadHint: 关注公众号，回复编号 512 获取下载密码
 downloadLinks: 红警2025高清重置版安装包|https://pan.baidu.com/s/13PsLKBTRIUd0h0upCbPYJQ|8888
 description: 红警2025高清重置版安装包，单机游戏，win7/10/11全兼容
 published: 2026-11-02

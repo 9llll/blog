@@ -1,7 +1,8 @@
 ---
 title: JoePay：Typecho 付费下载 & 付费阅读插件
+postNo: 527
 downloadLinks: JoePay：Typecho 付费下载 & 付费阅读插件|https://8x8.lanzout.com/inwol4fcbxof|1988|88386
-downloadHint: 邮箱：golooo@qq.com
+downloadHint: 关注公众号，回复编号 527 获取下载密码
 description: |
   付费下载：百度网盘 / 天翼云盘 / 阿里云盘等资源的加密分享。访客付费、输卡密或填提取码后，才能拿到下载地址和提取码。
   付费阅读：文章里某一段内容付费解锁，支付后写入浏览器解锁状态，刷新不丢。

@@ -83,6 +83,18 @@ export const dlCodeChip =
 	"self-start sm:self-auto " +
 	"cursor-pointer select-none hover:brightness-110 active:scale-[0.97] transition-all";
 
+/** 卡片内联的密码获取提示（小二维码 + 一句话） */
+export const dlHintRow =
+	"dl-hint-row mt-2 flex items-center gap-2 rounded-lg bg-[var(--btn-regular-bg)] px-2 py-1.5";
+
+/** 提示里的小二维码 */
+export const dlHintQr =
+	"dl-hint-qr h-[34px] w-[34px] shrink-0 rounded-md border border-[var(--line-divider)] object-cover";
+
+/** 提示文案 */
+export const dlHintText =
+	"dl-hint-text min-w-0 text-[0.72rem] leading-snug text-black/60 dark:text-white/60";
+
 /** 底部行：左侧价格/类型 + 右侧「提取码 + 按钮」，窄屏自动换行 */
 export const dlFoot =
 	"dl-foot mt-auto pt-2.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-2";
@@ -118,11 +130,11 @@ export const dlAction =
 	"dl-action flex w-full flex-col items-stretch gap-2 " +
 	"sm:ml-auto sm:w-auto sm:shrink-0 sm:flex-row sm:items-center";
 
-/** 立即下载 / 解锁下载按钮（实心红色小圆角标签） */
+/** 立即下载 / 解锁下载按钮（实心红色，主操作按钮加大一档） */
 export const dlNowBtn =
-	"dl-now inline-flex w-full items-center justify-center gap-1.5 rounded-md px-4 py-2.5 " +
-	"text-[0.82rem] sm:w-auto sm:text-[0.88rem] font-bold text-white " +
-	"bg-[#e01b32] hover:bg-[#c8152a] " +
+	"dl-now inline-flex w-full items-center justify-center gap-2 rounded-lg px-6 py-3.5 " +
+	"text-[0.95rem] sm:w-auto sm:min-w-[148px] sm:text-[1.02rem] font-bold text-white " +
+	"bg-[#e01b32] hover:bg-[#c8152a] shadow-sm " +
 	"active:scale-[0.97] transition-all cursor-pointer select-none whitespace-nowrap";
 
 /** 付费购买按钮（实心橙红小圆角标签，与价格同色系）
@@ -131,9 +143,9 @@ export const dlNowBtn =
  * 链接的 background 重置，按钮会变成白底白字。
  */
 export const dlBuyBtn =
-	"dl-buy no-styling inline-flex w-full items-center justify-center gap-1.5 rounded-md px-4 py-2.5 " +
-	"text-[0.82rem] sm:w-auto sm:text-[0.88rem] font-bold text-white " +
-	"bg-[#f5482f] hover:bg-[#dd3a22] " +
+	"dl-buy no-styling inline-flex w-full items-center justify-center gap-2 rounded-lg px-6 py-3.5 " +
+	"text-[0.95rem] sm:w-auto sm:min-w-[148px] sm:text-[1.02rem] font-bold text-white " +
+	"bg-[#f5482f] hover:bg-[#dd3a22] shadow-sm " +
 	"active:scale-[0.97] transition-all cursor-pointer select-none whitespace-nowrap";
 
 /* ===== 右栏紧凑卡片（与正文卡同一套视觉语言，只是宽度只有 264px） ===== */
@@ -182,7 +194,7 @@ export const dlMiniCode =
 /** 紧凑下载按钮（实心红，与正文卡同色） */
 export const dlMiniBtn =
 	"dl-now shrink-0 inline-flex items-center justify-center gap-1 rounded-md " +
-	"px-2.5 py-1.5 text-[0.7rem] font-bold text-white " +
+	"px-3 py-2 text-[0.76rem] font-bold text-white " +
 	"bg-[#e01b32] hover:bg-[#c8152a] " +
 	"active:scale-[0.95] transition-all cursor-pointer " +
 	"select-none whitespace-nowrap";
