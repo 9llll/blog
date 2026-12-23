@@ -1,5 +1,7 @@
 ---
 title: 【单机】经典大话端游GGE2【大话2三族五装神界内丹版】最新整理Win端+一键启动+全套源码
+postNo: 531
+downloadHint: 关注公众号，回复编号 531 获取下载密码
 downloadLinks: 大话2三族五装神界内丹版|https://pan.baidu.com/s/114WGvqkVbPQEIMFaPRpIJw|8888|87641
 description: 大话2西游gge怀旧服源码，能玩，能搬，神界内丹，手机同步，种植，功能多。
 published: 2026-12-08

@@ -1,5 +1,7 @@
 ---
 title: " 【单机】物集西游完整服务端光武 + 玄宝周常副本 + 仙玉寄售抽奖 带架设教程"
+postNo: 532
+downloadHint: 关注公众号，回复编号 532 获取下载密码
 downloadLinks: >-
   物集西游完整服务端光武 + 玄宝周常副本 + 仙玉寄售抽奖
   带架设教程|https://pan.baidu.com/s/1hlP1VyoumLrQUDUHfLvNmw|8888|86431
