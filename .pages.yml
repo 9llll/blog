@@ -75,10 +75,10 @@ content:
           网盘类型与卡片封面会自动识别，不用填。
 
       - name: downloadHint
-        label: 下载密码获取方式（可选）
+        label: 下载密码获取方式（可选，留空自动生成）
         type: string
         optional: true
-        description: "读者点下载时会看到这句话，例如：邮箱 golooo@qq.com。留空则显示「请联系作者获取」"
+        description: "读者点下载时会看到这句话。留空时构建会自动填写「关注公众号，回复编号 N 获取下载密码」（编号自动分配，无需手填）。"
 
       - name: description
         label: 简介（列表页摘要 / SEO 描述）

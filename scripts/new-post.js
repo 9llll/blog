@@ -42,8 +42,19 @@ if (!fs.existsSync(dirPath)) {
     fs.mkdirSync(dirPath, { recursive: true })
 }
 
+// 新文章编号：在现有最大编号基础上 +1（从 500 起），创建时即写入 frontmatter
+const postsDir = "./src/content/posts/"
+const existing = fs.existsSync(postsDir) ? fs.readdirSync(postsDir).filter((f) => f.endsWith(".md")) : []
+const maxNo = existing.reduce((max, f) => {
+  const m = fs.readFileSync(path.join(postsDir, f), "utf8").match(/^postNo:\s*(\d+)\s*$/m)
+  return m ? Math.max(max, Number(m[1])) : max
+}, 499)
+const nextNo = Math.max(500, maxNo + 1)
+
 const content = `---
 title: ${args[0]}
+postNo: ${nextNo}
+downloadHint: 关注公众号，回复编号 ${nextNo} 获取下载密码
 published: ${getDate()}
 description: ''
 image: ''

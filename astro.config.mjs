@@ -35,6 +35,15 @@ import { remarkUnwrapPastedCode } from "./src/plugins/remark-unwrap-pasted-code.
 import remarkUnsetextAccidental from "./src/plugins/remark-unsetext-accidental.mjs";
 import remarkFrontmatterDownloads from "./src/plugins/remark-frontmatter-downloads.mjs";
 import { remarkUnwrapBoldDirective } from "./src/plugins/remark-unwrap-bold-directive.mjs";
+import { assignPostNo } from "./scripts/assign-post-no.mjs";
+
+// 新文章自动编号：启动构建/开发前给缺少 postNo 的文章补上编号与 downloadHint，
+// 保证以后发表任何文章都自动带公众号引导（有密码下载时带编号，无密码下载时仅关注引导）。
+try {
+	assignPostNo({ quiet: true });
+} catch (err) {
+	console.warn("[postNo] 自动编号失败，已跳过：", err?.message || err);
+}
 
 // https://astro.build/config
 export default defineConfig({
