@@ -116,6 +116,27 @@
 img[src*="wechat-qr"] {
     cursor: zoom-in;
 }
+.qr-zoom-wrap {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    flex: none;
+    cursor: zoom-in;
+    -webkit-tap-highlight-color: transparent;
+}
+.qr-zoom-tip {
+    font-size: 11px;
+    line-height: 1;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--primary);
+    white-space: nowrap;
+    user-select: none;
+}
+.qr-zoom-wrap:hover .qr-zoom-tip {
+    text-decoration: underline;
+}
 
 ::selection {
     background-color: var(--selection-bg)

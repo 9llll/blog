@@ -41,6 +41,8 @@ const { remarkPluginFrontmatter } = await entry.render();
 // 文章内的下载资源清单（由 remark-download-list 写入，只含展示字段）
 const downloads = (remarkPluginFrontmatter?.downloads ?? []) as DownloadListItem[];
 const hasDownloads = downloads.length > 0;
+/** 是否有需要公众号密码的加密下载：没有时说明卡只做「关注公众号」引导，不显示编号与密码说明 */
+const hasPasswordDownload = downloads.some((d) => d.kind === "lock");
 
 // 文章数字编号（500 起）：公众号回复该编号即可获取本文下载密码
 const postNo = Number(entry.data.postNo) || 0;
@@ -162,11 +164,9 @@ const breadcrumbJsonLd = {
     <!-- 右栏：作者卡 / 下载地址 / 最新发布 -->
     <div slot="right">
         <UserCard />
-        {postNo > 0 && (
-            <div class="mt-4">
-                <PasswordGuide postNo={postNo} compact />
-            </div>
-        )}
+        <div class="mt-4">
+            <PasswordGuide postNo={postNo} compact followOnly={!hasPasswordDownload || postNo <= 0} />
+        </div>
         {hasDownloads && (
             <div class="mt-4">
                 <DownloadSidebar downloads={downloads} />
@@ -255,8 +255,8 @@ const breadcrumbJsonLd = {
                 <Content />
             </Markdown>
 
-            {/* 所有文章统一展示密码获取方式：公众号二维码 + 本文数字编号 */}
-            {postNo > 0 && <PasswordGuide postNo={postNo} />}
+            {/* 有加密下载：密码获取方式（公众号 + 编号）；无加密下载：只做关注公众号引导 */}
+            <PasswordGuide postNo={postNo} followOnly={!hasPasswordDownload || postNo <= 0} />
 
             {licenseConfig.enable && (
                 <License

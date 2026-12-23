@@ -15,8 +15,10 @@ import {
 	dlFootKind,
 	dlFootLock,
 	dlHintQr,
+	dlHintQrWrap,
 	dlHintRow,
 	dlHintText,
+	dlHintZoom,
 	dlMetaRow,
 	dlNdDot,
 	dlNdImg,
@@ -130,14 +132,17 @@ function hintTextFor(hint, postNo) {
 /** 卡片内联的密码获取提示（小二维码 + 一句话） */
 function hintRow(hint, postNo) {
 	return h("div", { class: dlHintRow }, [
-		h("img", {
-			class: dlHintQr,
-			src: WECHAT_QR,
-			alt: "公众号二维码",
-			width: "34",
-			height: "34",
-			loading: "lazy",
-		}),
+		h("span", { class: dlHintQrWrap, "data-qr-zoom": "" }, [
+			h("img", {
+				class: dlHintQr,
+				src: WECHAT_QR,
+				alt: "公众号二维码",
+				width: "34",
+				height: "34",
+				loading: "lazy",
+			}),
+			h("span", { class: dlHintZoom }, ["点击放大"]),
+		]),
 		h("span", { class: dlHintText }, [hintTextFor(hint, postNo)]),
 	]);
 }

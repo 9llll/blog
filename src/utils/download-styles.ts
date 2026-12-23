@@ -91,6 +91,14 @@ export const dlHintRow =
 export const dlHintQr =
 	"dl-hint-qr h-[34px] w-[34px] shrink-0 rounded-md border border-[var(--line-divider)] object-cover";
 
+/** 小二维码外层：可点击放大，下方带「点击放大」提示 */
+export const dlHintQrWrap =
+	"dl-hint-qrwrap flex shrink-0 flex-col items-center gap-0.5 cursor-pointer";
+
+/** 小二维码下方的「点击放大」文字 */
+export const dlHintZoom =
+	"dl-hint-zoom text-[9px] font-semibold leading-none text-[var(--primary)] whitespace-nowrap";
+
 /** 提示文案 */
 export const dlHintText =
 	"dl-hint-text min-w-0 text-[0.72rem] leading-snug text-black/60 dark:text-white/60";

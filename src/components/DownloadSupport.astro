@@ -165,7 +165,9 @@ function askPassword(
 			const qrSrc = btn.dataset.dlQr || "/images/wechat-qr.png";
 			qrhint.style.display = "flex";
 			qrhint.innerHTML =
-				`<img src="${qrSrc}" alt="公众号二维码" style="width:88px;height:88px;border-radius:10px;border:1px solid rgba(128,128,128,.25);object-fit:cover;flex:none;cursor:zoom-in" />` +
+				`<span class="qr-zoom-wrap" data-qr-zoom>` +
+				`<img src="${qrSrc}" alt="公众号二维码" style="width:88px;height:88px;border-radius:10px;border:1px solid rgba(128,128,128,.25);object-fit:cover;display:block" />` +
+				`<span class="qr-zoom-tip">点击放大</span></span>` +
 				'<div style="font-size:.8rem;line-height:1.7;min-width:0">' +
 				"<div style=\"font-weight:600\">扫码关注公众号获取下载密码</div>" +
 				(postNo
@@ -459,10 +461,15 @@ document.addEventListener("click", (e) => {
 	const target = e.target as HTMLElement | null;
 	if (!target || typeof target.closest !== "function") return;
 	if (target.closest("#qr-zoom-overlay")) return;
-	const img = target.closest("img");
+	let img = target.closest("img");
+	if (
+		!(img instanceof HTMLImageElement) ||
+		(!/wechat-qr/i.test(img.getAttribute("src") || "") && img.dataset.zoom !== "qr")
+	) {
+		const wrap = target.closest("[data-qr-zoom]");
+		img = wrap ? wrap.querySelector("img") : null;
+	}
 	if (!(img instanceof HTMLImageElement)) return;
-	const src = img.getAttribute("src") || "";
-	if (!/wechat-qr/i.test(src) && img.dataset.zoom !== "qr") return;
 	e.preventDefault();
 	e.stopPropagation();
 	openQrZoom(img.currentSrc || img.src, img.alt);
