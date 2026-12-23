@@ -160,6 +160,7 @@ function askPassword(
 
 		if (btn.dataset.dlHash) {
 			// 加密资源：显示公众号二维码 + 文章编号，提示扫码回复编号拿密码
+			// （二维码块里已含获取方式，不再重复显示下方那行 hint 文本）
 			const postNo = (btn.dataset.dlPostno ?? "").replace(/[^\d]/g, "");
 			const qrSrc = btn.dataset.dlQr || "/images/wechat-qr.png";
 			qrhint.style.display = "flex";
@@ -173,13 +174,9 @@ function askPassword(
 				"</div>";
 		}
 
-		if (btn.dataset.dlHint) {
+		if (!btn.dataset.dlHash && btn.dataset.dlHint) {
 			hint.style.display = "block";
 			hint.textContent = `${btn.dataset.dlHintLabel ?? ""}: ${btn.dataset.dlHint}`;
-		} else if (btn.dataset.dlHintFallback && btn.dataset.dlHash) {
-			// 作者没写 hint 的加密卡片：至少告诉读者下一步该找谁
-			hint.style.display = "block";
-			hint.textContent = btn.dataset.dlHintFallback;
 		}
 
 		if (errorText) {
